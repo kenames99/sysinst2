@@ -1,5 +1,7 @@
 SYSINST2.EXE replacement.
 
+This is released under GNU General Public License v3.0.
+
 This is to allow installation of OS/2 operating system onto JFS filesystem.
 This fixes the long standing issue of not being able to do this unless you
 were moving to eComStation or ArcaOS.
