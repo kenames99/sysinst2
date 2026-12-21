@@ -1,0 +1,21 @@
+I copied the JFS pak files into a a dir on m HD and 
+named them JFS20 and JFS21 for the dir they came from.
+
+U: is my virtual floppy disk
+
+I unpacked the JFS bundles onto the vfloppy 1 pak at a time.
+then I copied the new JFS files over the old ones.
+then I repaked the JFS bundle files.
+all those commands are listed below.
+
+
+unpack JFS-20 U: /c
+pack2 U:\os2\*.* JFS20NEW /H:\OS2\
+pack2 U:\os2\dll\UJFS.DLL JFS20NEW /H:\OS2\DLL\ /a
+
+unpack JFS-21 U: /c
+pack2 U:\os2\*.* JFS21NEW /H:\OS2\
+
+then I copied them back to the cdrom dir:
+copy JFS-20 \os2cdrom\os2image\disk_20\JFS.
+copy JFS-21 \os2cdrom\os2image\disk_21\JFS.
