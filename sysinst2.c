@@ -604,6 +604,7 @@ USHORT AppendVideoRc(void)
     char        buf[512];
     size_t      nRead;
     char        d = (char)toupper((unsigned char)target);
+    USHORT      rc = 0;
 
     /* Map viocfg.display to IBM's desktop resource script */
     switch (usVioDisplay) {
@@ -636,7 +637,12 @@ USHORT AppendVideoRc(void)
     fprintf(fpDst, "\r\n");
 
     while ((nRead = fread(buf, 1, sizeof(buf), fpSrc)) > 0) {
-        fwrite(buf, 1, nRead, fpDst);
+        /* add a check to fwrite here */
+        rc = fwrite(buf, 1, nRead, fpDst);
+        if(rc){
+            snprintf(szDstPath, sizeof(szDstPath), "INSTALL.RC update failed. rc = %d", rc);
+            errHndlr(szDstPath);
+        }
     }
 
     fclose(fpSrc);

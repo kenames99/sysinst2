@@ -55,12 +55,12 @@ sysinst2.obj: sysinst2.c sysinst2.h log.h lvm16.h
 log.obj:   log.c log.h sysinst2.h
 lvm16.obj:    lvm16.c lvm16.h sysinst2.h
 format.obj:  format.c format.h sysinst2.h
-gettype.obj: GetType.c
+gettype.obj: gettype.c
 cfgsys.obj:  cfgsys.c
 kfiles.obj:  kfiles.c kfiles.h
 instMakeINI.obj: instMakeINI.c
 oemwrap.obj: oemwrap.c
 
 clean: .SYMBOLIC
-	-$(RM) $(OBJS1) $(TARGET) sysinst2.map $(OBJS2) (TARGET2) *.err
+	-$(RM) $(OBJS1) $(TARGET1) sysinst2.map sysinst2.sym sysinst2.exe $(OBJS2) $(TARGET2) oemwrap.map oemwrap.sym oemwrap.exe *.err
 

@@ -1,4 +1,4 @@
-I copied the JFS pak files into a a dir on m HD and 
+I copied the JFS pak files into a a dir on m HD and
 named them JFS20 and JFS21 for the dir they came from.
 
 U: is my virtual floppy disk
