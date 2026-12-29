@@ -38,21 +38,6 @@ char *DSKARR[] = { "Disk_0\\", "Disk_1\\", "Disk_2\\",
 }
 
 /*
-*  and all the other disk/file info
-*/
-
-// #include "disk0.h";
-// #include "disk1.h";
-// #include "disk2.h";
-// #include "disk3.h";
-// #include "disk4.h";
-// #include "disk5.h";
-// #include "disk6.h";
-// #include "disk7.h";
-// #include "disk8.h";
-// #include "disk9.h";
-
-/*
 *  files and dirs for disk_0
 */
 ;

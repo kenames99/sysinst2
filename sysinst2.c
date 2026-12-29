@@ -16,13 +16,10 @@
 */
 
 #include "sysinst2.h"
+#include "globals.c"
 #include "screens.c"
 
-void ListVolumes(void);
-char szSourcePath[CCHMAXPATH] = {0};
-
-USHORT RC;      /* rc for top level code, calls from main() - added semicolon & C89 comment */
-char   chBootDrive = 0; /* Global to store detected boot drive letter */
+/* still lots of things to fix in this file */
 
 /*
 * error handler for fatal errors
@@ -655,7 +652,7 @@ USHORT AppendVideoRc(void)
 /* init also needs to set sig handler to trap CTL-C */
 /* look in old dir for example code */
 USHORT init(int argc, char *argv[]) {
-/* Add initialization code here */
+
    VIOCONFIGINFO viocfg;
    PSZ    pszComspec = NULL;
    USHORT rc;
@@ -665,9 +662,8 @@ USHORT init(int argc, char *argv[]) {
    (void)argc;
    (void)argv;
 
-
+/* call error routine with proper msg passed */
    if (argc < 2 || argv[1] == NULL || argv[1][0] == '\0') {
-       /* return proper error code here */
        return 1; /* Missing source path argument */
    }
 
@@ -911,39 +907,6 @@ int mkSrcVol() {
     return 0;
 }
 
-/*  I likely do not need this any more  */
-// int getInsVol() {
-//
-//     if (bstat !=0x03) {   // 0x03 for installable, 0x02 for startable
-//         do {
-//             dskchk();
-//             printNoInstVol();
-//             kbdkeyinfo.chChar=0;
-//             kbdkeyinfo.chScan=0;
-//             getkeyin();
-//
-//             if (kbdkeyinfo.chChar==0x32) {  // 2
-//                 doLvm();
-//                 if (bstat==0x02) {
-//                     return 0;
-//                 }
-//             }
-//             if (kbdkeyinfo.chScan==0x3B) {  // F1
-//                 printscrn(20);              // dohelp();
-//             }
-//             if (kbdkeyinfo.chScan==0x3D) {  /* F3 so run CMD.EXE */
-//                 system("cls");
-//                 runcmd();
-//             }
-//             if (kbdkeyinfo.chChar==0x1B) {  // hmm, not working
-//                 continue;                   // should be just like "enter"
-//             }
-//             /*        } while ( kbdkeyinfo.chScan !=0x02 ); *//* press '1' and it returns 0x02 */
-//         } while (bstat != 0x03 && bstat != 0x02);
-//     }
-//     return 0;
-// }
-
 void getvolinfo(void) {
 
     #pragma pack(1)
@@ -967,11 +930,6 @@ void getvolinfo(void) {
     unsigned long err = 0;
     Volume_Information_Record vol_info;
 
-/*    Lvm16_OpenEngine(0, &err);
-    if (err != 0) {
-        printf("OPEN_LVM_ENGINE16 failed: %lu\n", err);
-        return 1;
-    } */
     Lvm16_GetInstallableVolume(&vol_info, &err);
     if (err == 0) {
         printf("Installable Volume: %s\n", vol_info.Volume_Name);
@@ -983,8 +941,6 @@ void getvolinfo(void) {
         printf("Ken's No installable volume set (Error: %lu)\n", err);
         getkeyin();
     }
-/*    CLOSE_LVM_ENGINE16();
-    return 0; */
 }
 
 void ListVolumes(void)
@@ -999,9 +955,9 @@ void ListVolumes(void)
 
     ok = Lvm16_QueryInstallable(minMB, &drive, name, &err);
     if (ok)
-        instfound = TRUE;   // printf("installable volume: %c: [%s]\n", drive, name);
+        instfound = TRUE;
     else
-        instfound = FALSE;  // printf("no installable volume, LVM error %lu\n", err);
+        instfound = FALSE;
 
     Lvm16_Unload();
     target = drive;
@@ -1200,7 +1156,6 @@ int cpydsk39() {
     return 0;
 }
 
-/* may need these too */
 /*
  * Copies packed video archives intact into <target>:\OS2\INSTALL\VGA\
  * (GRADD and VGADOS from DISK_4; VGA from DISK_5).
@@ -1259,7 +1214,7 @@ int cpyFiles() {
     rc = CopyPackedVideoBundles();
 
 
-    /* and this file is not found but easier to copy then unpack */
+    /* VDMA.SYS is not found but easier to copy then unpack */
     snprintf(szSrc, sizeof(szSrc), "%c:\\OS2\\MDOS\\VDMAAT.SYS", d);
     snprintf(szDst, sizeof(szDst), "%c:\\OS2\\MDOS\\VDMA.SYS", d);
 
@@ -1323,7 +1278,7 @@ void copyCfg() {   // I do not remember why this function exists
 //    insdrv = &drive; should not need this since insdrv was init'ed earlier
     pcfgsys = &cfgsys;
     strcpy(pcfgsys, source);
-    strcat(pcfgsys, "\\DISK_9\\CONFIG.SYS ");
+    strcat(pcfgsys, "\\DISK_9\\CONFIG.SYS "); /* there is no config.sys there! */
     strcat(pcfgsys, insdrv);
     // use this loop to back up a char
     /*    for (i=0; i<strlen(cfgsys); i++) {
@@ -1331,9 +1286,9 @@ void copyCfg() {   // I do not remember why this function exists
      *           i--;
      *           cfgsys[i]='\0';
      *           break;
-}
-
+    }
 } */
+
     strcat(pcfgsys, ":\\CONFIG.SYS");
     printf("copyCFG is: %s\n", pcfgsys);
     getkeyin();
@@ -1359,7 +1314,7 @@ int makeDirs() {
         rc1 = DosMkDir(achNewDirName, 0L);   /* Create the new directory */
         LogPrintf("Making directory %s\n", achNewDirName);
         if (rc1==5) {
-            /* put the logging in here anyway */
+/* rc = 1 thru 5 is not fatal but put the logging in here anyway */
             continue;
         }
     }
